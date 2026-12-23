@@ -161,9 +161,9 @@ Even sector, V_0, N = 128 (N = 192 at T = 2.4), working precision 393-626 bits. 
    | 2.4 (192) | 8.512e-42 | 1.5e-40 | 2.0e-40 | 1.9e-36 | 3.1e-30 | 0.95 |
    `d lambda/d ln w` for atom (3,1) is -0.041, -0.052, -0.057 and for (2,1) is +0.0023, +0.029, +0.042. The first-order law is verified directly: perturbing the (3,1) weight by 0.5 x tolerance halves
    the Ritz value (3.514e-20 -> 1.757e-20; 1.022e-31 -> 5.108e-32; 8.512e-42 -> 4.256e-42) and by 2 x tolerance sends it to minus itself (-3.5146e-20; -1.0216e-31; -8.5118e-42).
-3. **Reading (HEURISTIC, numerical).** (i) The weights of the lowest atoms must be right to about `lambda / 0.05` relative: 19 digits at T = 1.9, 30 at T = 2.2, 40 at T = 2.4; so the number of digits of `log 2/sqrt 2`, `log 3/sqrt 3`
+3. **Reading (HEURISTIC, numerical).** (i) The weights of the lowest atoms must be right to about `lambda / 0.05` relative: 18 digits at T = 1.9, 30 at T = 2.2, 40 at T = 2.4; so the number of digits of `log 2/sqrt 2`, `log 3/sqrt 3`
    that positivity in the window encodes is `y(T)/ln 10 - 1.3` with `y = ln(1/mu)` (19.5, 31.0, 41.1 minus 1.3), and since `y ~ kappa T e^T` over this range, it grows like the number of zeros below height `e^T`.
    (ii) The atom nearest the window edge is invisible: at T = 2.4, `(11,1)` has tolerance 0.95 because `x = log 11 = 2.398` lies within 0.002 of T, `D(x) - 2I = -2 S(x)` is built from an overlap of length `T - x`, and so the atom drops out of the
-   form. This is geometry of the window, not arithmetic: `(7,1)` and `(5,1)` are already 10 and 6 orders less constrained than `(3,1)`. So "the weights must be exact" applies to the primes well below `e^T`, not to the largest primes in the window.
+   form. This is geometry of the window, not arithmetic: at T = 2.4, `(5,1)` and `(7,1)` are already 4 and 10 orders less constrained than `(3,1)`. So "the weights must be exact" applies to the primes well below `e^T`, not to the largest primes in the window.
    (iii) It does not show that an arithmetic substitute with a *different* analytic continuation fails (the controls break the explicit-formula identity by design); what it shows is that the positivity test at hp precision has teeth
    proportional to the margin, and that a positive margin cannot be inherited by any perturbation of the low atoms larger than `lambda/0.05`.

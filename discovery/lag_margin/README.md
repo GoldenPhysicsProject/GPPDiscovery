@@ -146,3 +146,24 @@ The ratio `y/(T e^T)` rises from 2.26 and flattens at 3.58 to 3.60 over T = 2.1 
 separate it from a steady local exponent (both predict y = 109 +/- 1 at T = 2.5); separating them needs T >= 3, which is out of reach here (N of order 1000, working precision of 400+ digits).
 **It does not show:** that `mu(T) > 0` for all T, any bound on `Q_lag`, or anything about `T -> infinity`. It shows that, in this range, the margin shrinks at a rate set by the zero-counting
 scale `T e^T` and not by `e^{2T}`.
+
+## Falsifier (c): arithmetic controls at ball-arithmetic precision (2026-12-23; `controls_hp.py`, raw output `hp_controls.txt`)
+Design (per Turbo's catch, applied to my own control): window T, basis N, symbol, outer quadrature and constraint are held fixed; **only the atoms move**.
+`Q = C_arch I + E0 + sum_a w_a (D(x_a) - 2 I)` with `(x_a, w_a) = (log p^k, (log p) p^{-k/2})`; `E0` and `C_arch` are computed once and shared by every control.
+Even sector, V_0, N = 128 (N = 192 at T = 2.4), working precision 393-626 bits. A negative rigorous Rayleigh upper bound certifies the Ritz form indefinite on the N-dimensional subspace.
+1. **Controls (all negative, all rigorous):** moving the n = 2 atom to the non-prime-power n = 6 keeping its weight: Ritz value -0.665 (T = 1.9), -0.702 (2.2), -0.703 (2.4). Moving the n = 3 atom to n = 6: -0.696, -0.906, -0.955.
+   All positions jittered by +-0.05: -0.209 (T = 1.9), -0.594 (T = 2.4) (skipped at T = 2.2: an atom would leave the window). All weights times (1 + noise of size 1e-3): -1.9e-4, -2.6e-4, -3.9e-4. 14 of 14 negative, none close.
+2. **Hellmann-Feynman sensitivity** `d lambda/d ln w_a = w_a v^T (D_a - 2I) v` at the minimizer, and the relative weight tolerance `lambda/|d lambda/d ln w_a|` (first-order change that takes the Ritz value to zero):
+   | T (N) | lambda_N | atom (3,1) | atom (2,1) | atom (5,1) | atom (7,1) | atom (11,1) |
+   |---|---|---|---|---|---|---|
+   | 1.9 (128) | 3.514e-20 | 8.5e-19 | 1.5e-17 | 2.2e-13 | - | - |
+   | 2.2 (128) | 1.022e-31 | 2.0e-30 | 3.6e-30 | 5.5e-26 | 1.3e-18 | - |
+   | 2.4 (192) | 8.512e-42 | 1.5e-40 | 2.0e-40 | 1.9e-36 | 3.1e-30 | 0.95 |
+   `d lambda/d ln w` for atom (3,1) is -0.041, -0.052, -0.057 and for (2,1) is +0.0023, +0.029, +0.042. The first-order law is verified directly: perturbing the (3,1) weight by 0.5 x tolerance halves
+   the Ritz value (3.514e-20 -> 1.757e-20; 1.022e-31 -> 5.108e-32; 8.512e-42 -> 4.256e-42) and by 2 x tolerance sends it to minus itself (-3.5146e-20; -1.0216e-31; -8.5118e-42).
+3. **Reading (HEURISTIC, numerical).** (i) The weights of the lowest atoms must be right to about `lambda / 0.05` relative: 19 digits at T = 1.9, 30 at T = 2.2, 40 at T = 2.4; so the number of digits of `log 2/sqrt 2`, `log 3/sqrt 3`
+   that positivity in the window encodes is `y(T)/ln 10 - 1.3` with `y = ln(1/mu)` (19.5, 31.0, 41.1 minus 1.3), and since `y ~ kappa T e^T` over this range, it grows like the number of zeros below height `e^T`.
+   (ii) The atom nearest the window edge is invisible: at T = 2.4, `(11,1)` has tolerance 0.95 because `x = log 11 = 2.398` lies within 0.002 of T, `D(x) - 2I = -2 S(x)` is built from an overlap of length `T - x`, and so the atom drops out of the
+   form. This is geometry of the window, not arithmetic: `(7,1)` and `(5,1)` are already 10 and 6 orders less constrained than `(3,1)`. So "the weights must be exact" applies to the primes well below `e^T`, not to the largest primes in the window.
+   (iii) It does not show that an arithmetic substitute with a *different* analytic continuation fails (the controls break the explicit-formula identity by design); what it shows is that the positivity test at hp precision has teeth
+   proportional to the margin, and that a positive margin cannot be inherited by any perturbation of the low atoms larger than `lambda/0.05`.

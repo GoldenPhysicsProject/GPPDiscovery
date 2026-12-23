@@ -2,11 +2,15 @@
 """High-precision (ball arithmetic, python-flint) Ritz value of the in-window lag form on the even sector with the V_0 cosh constraint.
 Same form as margin.py. What is rigorous and what is not:
   * RIGOROUS (ball arithmetic): the Ritz matrix entries for the *quadrature as implemented* (inner Gauss-Legendre with N+2 nodes is exact for the
-    polynomial integrands; digamma, atan, atanh, exp, sinh are arb), the constraint reduction (Householder), the Cholesky certificate of a lower bound
-    s <= lambda_min(A_N) and the Rayleigh-quotient upper bound lambda_min(A_N) <= r.
-  * NOT rigorous: the truncation error of the outer x-integral (Nx-node Gauss-Legendre; checked only by changing Nx), and the passage N -> infinity
-    (Ritz values decrease in N; the true infimum is below every printed value; N-convergence is evidence, not a bound).
-usage: python hp_margin.py T N Nx dps [M] [sector]    sector: even (default, V_0-constrained even) | odd_unc (unconstrained odd)
+    polynomial integrands; digamma, atan, atanh, exp, sinh are arb), the Householder reduction FOR THE COMPUTED constraint vector c, the Cholesky
+    certificate of a lower bound s <= lambda_min(A_N) and the Rayleigh-quotient upper bound lambda_min(A_N) <= r.
+  * NOT rigorous: the constraint vector c itself (computed by an (N+30)-node Gauss-Legendre quadrature, not an enclosure of the true V_0 constraint;
+    checked against N+300 nodes with the `check` argument, a check and not an enclosure); the truncation error of the outer x-integral (Nx-node
+    Gauss-Legendre; checked only by changing Nx); and the passage N -> infinity (Ritz values decrease in N; the true infimum is below every printed
+    value; N-convergence is evidence, not a bound).
+  * Printed bounds: UB = ub.upper() + |ub.upper()|*1e-9, LB = lb.lower() - |lb.lower()|*1e-9 (sign-aware; runs before the fix at commit fbd1abce used
+    multiplication by 1 +- 1e-9, which is wrong for negative values: see README erratum).
+usage: python hp_margin.py T N Nx dps [M|-] [sector] [check]    sector: even (default, V_0-constrained even) | odd_unc (unconstrained odd)
 """
 import sys, time
 import mpmath as mp
@@ -95,12 +99,15 @@ def chol_pd(A, n):
     return True
 
 def up(x, d=10):
-    """Print x (an arb) rounded UP at d significant digits: x.upper() times (1 + 10^(1-d)), which exceeds the half-unit rounding error."""
-    return (x.upper()*(1+arb(10)**(1-d))).str(d, radius=False)
+    """Print x (an arb) rounded UP at d significant digits: x.upper() + |x.upper()| * 10^(1-d), which exceeds the half-unit rounding error for either sign.
+    (Multiplying by 1+eps moves a NEGATIVE number down; the 2026-12-23 version did that, see README erratum.)"""
+    u = x.upper()
+    return (u + abs(u)*arb(10)**(1-d)).str(d, radius=False)
 
 def down(x, d=10):
-    """Print x (an arb) rounded DOWN at d significant digits: x.lower() times (1 - 10^(1-d))."""
-    return (x.lower()*(1-arb(10)**(1-d))).str(d, radius=False)
+    """Print x (an arb) rounded DOWN at d significant digits: x.lower() - |x.lower()| * 10^(1-d), for either sign."""
+    l = x.lower()
+    return (l - abs(l)*arb(10)**(1-d)).str(d, radius=False)
 
 def certify(A, n, dps):
     mp.mp.dps = dps

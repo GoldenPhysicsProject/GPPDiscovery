@@ -12,7 +12,7 @@ FIXED BEFORE THE RUN (formulas and criterion; nothing below is tuned after seein
 Criterion (Turbo): if y_control = ln(1/mu_control) is within 10% of y_prime at both T, the margin law at this scale is geometry and
 smoothness; if the control is indefinite or y_control < 0.5 y_prime at both T, the arithmetic carries the margin; otherwise inconclusive.
 Sectors: even/V_0 and odd (unconstrained), same N. N-convergence: run each T at two N.
-Printed bounds: UB = ub.upper() x (1+1e-9) to 10 digits (>= lambda_min of the ball matrix); a negative UB certifies the Ritz form indefinite
+Printed bounds: UB = ub.upper() + |ub.upper()|*1e-9 to 10 digits (>= lambda_min of the ball matrix; the version at fbd1abce multiplied by 1+1e-9, wrong for negative values, see README erratum); a negative UB certifies the Ritz form indefinite
 on the N-dimensional subspace. Also reports Hellmann-Feynman weight tolerances lambda/|d lambda / d ln w_a| (first order).
 usage: python controls_hp.py T N Nx dps
 """

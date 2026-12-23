@@ -1,0 +1,4 @@
+T=1.45 N=48 M=4 double even_D=6.089714523e-09
+T=1.45 N=64 M=4 double even_D=6.035908689e-09
+T=1.6 N=64 M=4 double even_D=5.486641277e-12
+T=1.6 N=96 M=4 double even_D=5.275953446e-12

@@ -57,16 +57,22 @@ def build_Q(T, N, Nx, M=None, odd=False):
         Ep += D(k*lp)*(lp/arb(p).sqrt()**k)
     return C*I + E0 + Ep, atoms, M
 
-def reduce_even_Vo(Q, N, T, odd=False):
+def constraint_vector(N, T, extra=30):
+    """c_k = int phi_k(t) cosh(t/2) dt over [-L, L] for even k, by Gauss-Legendre with N+extra nodes. A quadrature, NOT an enclosure of the true constraint."""
+    L = arb(T)/2
+    idx = [i for i in range(N) if i % 2 == 0]
+    gq = [arb.legendre_p_root(N+extra, k, weight=True) for k in range(N+extra)]
+    ts = [L*s for s, w in gq]; ws = [L*w for s, w in gq]
+    B = legendre_basis(N, [t/L for t in ts], L)
+    return [sum(B[i, j]*ws[j]*(ts[j]/2).cosh() for j in range(len(ts))) for i in idx]
+
+def reduce_even_Vo(Q, N, T, odd=False, extra=30):
     """Even-even block restricted to int f cosh(t/2) = 0 via a Householder reflection; returns the (n-1)x(n-1) arb_mat A."""
     L = arb(T)/2
     idx = [i for i in range(N) if (i % 2 == 0) != odd]; n = len(idx)
     Qe = arb_mat([[Q[i, j] for j in idx] for i in idx])
     if odd: return Qe, n, None
-    gq = [arb.legendre_p_root(N+30, k, weight=True) for k in range(N+30)]
-    ts = [L*s for s, w in gq]; ws = [L*w for s, w in gq]
-    B = legendre_basis(N, [t/L for t in ts], L)
-    c = [sum(B[i, j]*ws[j]*(ts[j]/2).cosh() for j in range(len(ts))) for i in idx]
+    c = constraint_vector(N, T, extra)
     nc = sum(ci*ci for ci in c).sqrt()
     v = [ci for ci in c]; v[0] = v[0] + nc            # reflection sending c -> -|c| e_0 (c0 > 0)
     vv = sum(x*x for x in v)
@@ -88,6 +94,14 @@ def chol_pd(A, n):
             for j in range(k+1, i+1): pass
     return True
 
+def up(x, d=10):
+    """Print x (an arb) rounded UP at d significant digits: x.upper() times (1 + 10^(1-d)), which exceeds the half-unit rounding error."""
+    return (x.upper()*(1+arb(10)**(1-d))).str(d, radius=False)
+
+def down(x, d=10):
+    """Print x (an arb) rounded DOWN at d significant digits: x.lower() times (1 - 10^(1-d))."""
+    return (x.lower()*(1-arb(10)**(1-d))).str(d, radius=False)
+
 def certify(A, n, dps):
     mp.mp.dps = dps
     mat = mp.matrix(n, n)
@@ -102,12 +116,12 @@ def certify(A, n, dps):
     num = sum(v[i]*Av[i, 0] for i in range(n)); den = sum(x*x for x in v)
     ub = num/den
     # lower bound: largest s from a geometric ladder with chol_pd(A - s I) true
-    lo = None
+    lo = None; frac = None
     for frac in ('0.999999999999', '0.999999', '0.999', '0.99', '0.9', '0.5', '0.1'):
         s = arb(str(lam))*arb(frac)
         As = A - arb_mat(n, n, [s if i == j else 0 for i in range(n) for j in range(n)])
         if chol_pd(As, n): lo = s; break
-    return lam, ub, lo
+    return lam, ub, (lo.upper() if lo is not None else None), (frac if lo is not None else None)
 
 if __name__ == "__main__":
     T = float(sys.argv[1]); N = int(sys.argv[2]); Nx = int(sys.argv[3]); dps = int(sys.argv[4]); M = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5] != '-' else None; sector = sys.argv[6] if len(sys.argv) > 6 else 'even'
@@ -115,8 +129,15 @@ if __name__ == "__main__":
     t0 = time.time(); Q, atoms, Mused = build_Q(T, N, Nx, M)
     A, n, c = reduce_even_Vo(Q, N, T, odd=(sector == 'odd_unc'))
     t1 = time.time()
-    lam, ub, lo = certify(A, n, dps)
+    lam, ub, lo, frac = certify(A, n, dps)
     rad = max(Q[i, i].rad() for i in range(N))
     print(f"T={T} N={N} Nx={Nx} prec={ctx.prec}b M={Mused} atoms={atoms} max entry radius(Q diag)={float(rad):.1e}")
-    print(f"  {sector} Ritz value lambda_N ~ {mp.nstr(lam, 12)}   rigorous: <= {ub.str(8, radius=False)}  (Rayleigh quotient ball {ub.str(20)})", end="")
-    print(f"   >= {lo.str(8, radius=False) if lo is not None else 'NOT CERTIFIED'}   [assemble {t1-t0:.0f}s, eig+cert {time.time()-t1:.0f}s]")
+    print(f"  {sector} Ritz value lambda_N ~ {mp.nstr(lam, 12)} (approximate: mpmath eigsy of the midpoint matrix)")
+    print(f"  UB(rigorous) = {up(ub)}   [Rayleigh-quotient ball {ub.str(25)}; printed = ub.upper() x (1+1e-9), rounded to 10 digits, so printed >= lambda_min(A_ball)]")
+    if lo is not None:
+        print(f"  LB(Cholesky-certified) = {down(lo)}   [A - sI positive definite for every matrix in the ball at s = {frac} x lambda_N approx; printed = s.upper() x (1-1e-9)]   [assemble {t1-t0:.0f}s, eig+cert {time.time()-t1:.0f}s]")
+    else:
+        print(f"  LB NOT CERTIFIED (ball growth defeated the Cholesky ladder down to 0.1 x lambda_N)   [assemble {t1-t0:.0f}s, eig+cert {time.time()-t1:.0f}s]")
+    if len(sys.argv) > 7 and sys.argv[7] == 'check':
+        c1 = constraint_vector(N, T, 30); c2 = constraint_vector(N, T, 300)
+        print(f"  constraint check (quadrature N+30 vs N+300 nodes): max |dc| = {max(abs(x-y) for x, y in zip(c1, c2)).str(5)}   (a check, not an enclosure)")

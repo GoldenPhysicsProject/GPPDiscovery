@@ -1,0 +1,5 @@
+T=1.9 N=48 Nx=250 prec=393b M=6 atoms=[(2, 1), (2, 2), (3, 1), (5, 1)] max entry radius(Q diag)=5.4e-100
+  even Ritz value lambda_N ~ 4.01031893398e-18 (approximate: mpmath eigsy of the midpoint matrix)
+  UB(rigorous) = 4.010318938e-18   [Rayleigh-quotient ball [4.010318933983842376177543e-18 +/- 2.75e-43]; printed = ub.upper() x (1+1e-9), rounded to 10 digits, so printed >= lambda_min(A_ball)]
+  LB(Cholesky-certified) = 4.010318930e-18   [A - sI positive definite for every matrix in the ball at s = 0.999999999999 x lambda_N approx; printed = s.upper() x (1-1e-9)]   [assemble 3s, eig+cert 0s]
+exit=0

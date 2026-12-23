@@ -1,0 +1,24 @@
+T=2.2 N=256 Nx=300 prec=492b atoms=[(2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (5, 1), (7, 1)]  (setup 159s)
+[prime, even/V_0] lambda_N ~ 9.1885110374e-32 (approx)  UB = 9.188511047e-32  [ball [9.1885110373980865165e-32 +/- 4.42e-52]]  -> positive
+[prime, odd unc.] lambda_N ~ 7.92896523851e-29 (approx)  UB = 7.928965246e-29  [ball [7.9289652385130160606e-29 +/- 1.32e-49]]  -> positive   ratio odd/even = 862.9
+  HF atom (p=2,k=1): d lambda/d ln w = 0.0287163  relative weight tolerance = 3.2e-30
+  HF atom (p=2,k=2): d lambda/d ln w = -0.000358067  relative weight tolerance = 2.566e-28
+  HF atom (p=2,k=3): d lambda/d ln w = -7.03796e-20  relative weight tolerance = 1.306e-12
+  HF atom (p=3,k=1): d lambda/d ln w = -0.0516151  relative weight tolerance = 1.78e-30
+  HF atom (p=3,k=2): d lambda/d ln w = -3.85580e-32  relative weight tolerance = 2.383
+  HF atom (p=5,k=1): d lambda/d ln w = -1.85828e-6  relative weight tolerance = 4.945e-26
+  HF atom (p=7,k=1): d lambda/d ln w = -8.07572e-14  relative weight tolerance = 1.138e-18
+[HF check] weight of atom (3, 1) x (1 + 0.5 x tolerance): lambda_N ~ 4.594241e-32 (base 9.188511e-32; ratio 0.499998; first order predicts 0.5)  UB = 4.594241044e-32  [ball [4.5942410399005583476e-32 +/- 7.64e-53]]  -> positive
+[HF check] weight of atom (3, 1) x (1 + 2.0 x tolerance): lambda_N ~ -9.1887427e-32 (base 9.188511e-32; ratio -1.00003; first order predicts -1.0)  UB = -9.188742708e-32  [ball [-9.1887426983137193729e-32 +/- 4.94e-52]]  -> INDEFINITE (certified: UB < 0)
+[K1 atom (2,1) -> position log 6] even/V_0: lambda_N ~ -0.70174665  UB = -0.7017466541  [ball [-0.70174665344723846323 +/- 1.48e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.65040872  UB = -0.6504087215  [ball [-0.65040872085681842762 +/- 2.41e-21]]  -> INDEFINITE (certified: UB < 0)
+    control indefinite on this subspace: y_control undefined; mu_control = -|..| vs mu_prime = 9.188511047e-32
+[K2 atom (3,1) -> position log 6] even/V_0: lambda_N ~ -0.90654903  UB = -0.9065490343  [ball [-0.90654903343777605718 +/- 4.33e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.64250991  UB = -0.6425099084  [ball [-0.64250990772510887135 +/- 2.48e-21]]  -> INDEFINITE (certified: UB < 0)
+    control indefinite on this subspace: y_control undefined; mu_control = -|..| vs mu_prime = 9.188511047e-32
+[K3 all positions shifted by -0.03] even/V_0: lambda_N ~ -0.18734609  UB = -0.1873460899  [ball [-0.18734608974033188773 +/- 2.91e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.19203578  UB = -0.1920357800  [ball [-0.19203577983046664751 +/- 4.76e-21]]  -> INDEFINITE (certified: UB < 0)
+    control indefinite on this subspace: y_control undefined; mu_control = -|..| vs mu_prime = 9.188511047e-32
+[K4 weights x (1 + 1e-3 (-1)^i)] even/V_0: lambda_N ~ -0.0012170471  UB = -0.001217047058  [ball [-0.0012170470563166173369 +/- 3.55e-23]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.00095506089  UB = -0.0009550608933  [ball [-0.00095506089231924375991 +/- 2.22e-24]]  -> INDEFINITE (certified: UB < 0)
+    control indefinite on this subspace: y_control undefined; mu_control = -|..| vs mu_prime = 9.188511047e-32
+[K5 Lambda(n)->log n, 8 atoms (count differs from 7)] even/V_0: lambda_N ~ -0.62910548  UB = -0.6291054771  [ball [-0.62910547648541504558 +/- 1.22e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.71586395  UB = -0.7158639525  [ball [-0.71586395177235166846 +/- 4.94e-21]]  -> INDEFINITE (certified: UB < 0)
+    control indefinite on this subspace: y_control undefined; mu_control = -|..| vs mu_prime = 9.188511047e-32
+[total 749s]
+exit=0

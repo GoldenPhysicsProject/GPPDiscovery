@@ -1,0 +1,5 @@
+T=2.1 N=256 Nx=300 prec=492b M=8 atoms=[(2, 1), (2, 2), (2, 3), (3, 1), (5, 1), (7, 1)] max entry radius(Q diag)=9.1e-51
+  even Ritz value lambda_N ~ 1.84035741807e-27 (approximate: mpmath eigsy of the midpoint matrix)
+  UB(rigorous) = 1.840357420e-27   [Rayleigh-quotient ball [1.840357418065056373272045e-27 +/- 8.90e-53]; printed = ub.upper() x (1+1e-9), rounded to 10 digits, so printed >= lambda_min(A_ball)]
+  LB NOT CERTIFIED (ball growth defeated the Cholesky ladder down to 0.1 x lambda_N)   [assemble 163s, eig+cert 49s]
+exit=0

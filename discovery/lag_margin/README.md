@@ -48,20 +48,13 @@ In-window lag form (f supported in [-L, L], window T = 2L < log q_M), Heart's Di
    (-1.1e-1, -4.6e-4, -7.0e-5, -8.1e-2, -1.06). Sensitivity: about -0.45 per unit relative error in one atom
    weight, so at T = 1.5 the weights must be exact to ~1e-9 relative, tightening as T grows.
 
-## Heuristic reading (a work order, not a result)
+## Heuristic reading (a work order, not a result) — SUPERSEDED, see the high-precision section below
 **Correction (2026-12-23, Turbo's audit):** the slope I first reported was of `ln ln(1/mu)`, not of `ln(1/mu)`.
-Over `T in [1.15, 1.60]`, `d ln(1/mu)/dT = 30.4, 33.7, 43.2, 44.1, 52.5` per unit T (so `ln(1/mu)` itself grows by tens
-per unit T), and `d ln ln(1/mu)/dT = 3.15, 2.62, 2.59, 2.09, 2.13`. So the heuristic reads
-`ln(1/mu(T)) ~ C e^{aT}` with a local exponent `a` falling from about 3.2 to about 2.1 over the range: mu is doubly
-exponentially small in T. The Kronecker scale `a = 1/2` is ruled out as the dominant one and the Nyquist-density scale
-`a = 1` (zero density `log(g/2 pi)/2 pi` against Paley-Wiener type `T/2`, critical height near `e^T`) sits below the
-observed local exponent; `a = 2` (`e^{2T}`) is the closest simple scale and `a` is still falling toward it. Whether it
-settles at 2 is what the ball-arithmetic extension past the double-precision floor tests; this range cannot yet separate
-`e^{2T}` from `e^T T^k`. Reading: the near-null vectors are interpolants through the zero set (the radical heuristic), the
-margin is the interpolation distance, and positivity here is an exact arithmetic cancellation that no margin estimate
-certifies uniformly.
-Falsifier still to run: an independent zero-side evaluation of the minimizer (does `fhat` of the near-null vector
-vanish at many zeros?), and extension past the double-precision floor with ball arithmetic.
+Over `T in [1.15, 1.60]`, `d ln(1/mu)/dT = 30.4, 33.7, 43.2, 44.1, 52.5` per unit T, and `d ln ln(1/mu)/dT = 3.15, 2.62, 2.59, 2.09, 2.13`:
+mu is doubly exponentially small in T there, and the Kronecker scale `a = 1/2` is ruled out as the dominant one.
+**Later results retire the rest of this paragraph's reading:** the claim that `a = 2` was "the closest simple scale, with `a` still falling toward it" is
+refuted by the ball-arithmetic table to T = 2.40 (`a` falls through 2 to about 1.4; `y/e^{2T}` goes 1.06 -> 0.78), and the "interpolant through the zero set"
+reading was weakened by the midpoint control to the lowest ~5 zeros (zero-side sections below). What remains standing is only the table.
 
 ## Zero-side evaluation of the near-null minimizer (2026-12-23; NUMERICAL, Ritz vector at N=96, double precision)
 Scripts: `nullvec.py 1.45` (writes `zeros.npy`), `null_control.py`, `edge_scan.py`, helper `zero_side_common.py`.
@@ -101,69 +94,73 @@ sits in zeros 10-80 (item 1), exactly where this control shows no preference. So
 confounded by smoothness (generic vectors of the space are rough at height) and is not evidence of zero-specific vanishing; the random-8-set test in item 3
 (p < 0.005) is valid but covers only the first 8 zeros, which is the nodal region.
 
-## High-precision margin function, T = 1.15 ... 2.40 (2026-12-23; falsifier (b); `hp_margin.py`, `hp_table.py`, raw output `hp_results.txt`)
-Ball arithmetic, python-flint 0.9.0, working precision 393-626 bits (stated per line in `hp_results.txt`), even sector, `V_0` (cosh constraint via an exact Householder
-reduction), Legendre basis N = 192 for T <= 1.80 and N = 256 for T >= 1.90, outer quadrature Nx = 300 (400 for T >= 2.30).
-**What is rigorous:** the Ritz matrix entries for the quadrature as implemented (inner Gauss-Legendre is exact for the polynomial integrands) and the arithmetic; the
-printed `mu_N` is a rigorous *upper* bound on the Ritz value `lambda_N` (Rayleigh quotient of an approximate eigenvector evaluated in balls); the Cholesky certificate gives a
-lower bound within 1e-12 to 1e-6 relative of the printed value where it succeeded (6 of the 14 + convergence lines say NOT CERTIFIED, where ball growth defeated it; the upper bound
-still holds). **What is not rigorous:** the truncation of the outer x-integral (Nx = 250 vs 400 agree to 11 digits at T = 2.2, and Nx = 200 vs 300 to 20 digits at T = 1.45, but
-that is a check, not an enclosure) and N -> infinity (Ritz values decrease in N: `mu_N >= mu_infinity`, so `y = ln(1/mu_N)` is a lower bound on the true `y` only if the Ritz value
-is the infimum for the exact quadratic form; N-convergence below is evidence).
-**Validation against the double-precision code:** T = 1.45 N = 48: 6.08968e-9 (hp) vs 6.0897e-9 (double); T = 1.60 N = 64: 5.4222e-12 (hp) vs 5.487e-12 (double, 1.2% off: the noise floor
-the first table flagged). The earlier double table is good to about 1% through T = 1.6.
-**N-convergence (Ritz values decrease):** T = 1.9: N = 48 / 64 / 80 / 96 / 128 / 160 / 256 give 4.0103e-18 / 5.2198e-20 / 3.8177e-20 / 3.6519e-20 / 3.5139e-20 / 3.4728e-20 / 3.4306e-20
-(last step -1.2%). T = 2.2: N = 128 / 192 / 256 give 1.0215e-31 / 9.341e-32 / 9.189e-32 (-8.6%, -1.6%). T = 2.4: N = 128 / 192 / 256 give 6.60e-41 / 8.512e-42 / 8.239e-42:
-**N = 128 is badly under-resolved at T = 2.4** (factor 8), the last step is -3.2%. T = 2.3 was run at N = 128 and 256 only (2.409e-36 and 1.837e-36). Remaining N-error at the largest T is probably
-1-3% in `mu` (about 0.03 in `y`), but that is an extrapolation of three points per T.
-Sector check: `odd_unc` is 1.6e-17 at T = 1.9 and 9.3e-29 at T = 2.2 (N = 128), three orders above the even/V_0 value, so even/V_0 is the margin in this range.
+## High-precision margin function, T = 1.15 ... 2.40 (falsifier (b); regenerated 2026-12-23 after Turbo's rigor audit)
+All numbers in this section come from `hp_raw/` (30 runs of `hp_margin.py`, 5 of `controls_hp.py`, plus `double_validation.txt` from `margin.py`; each run file is the verbatim stdout of one run plus its exit status, none edited)
+and from `hp_table.py`, which computes the table, the counts and the gaps from those files. Ball arithmetic, python-flint 0.9.0, working precision 259-626 bits (stated per line),
+even sector with the `V_0` cosh constraint, Legendre basis N = 192 for T <= 1.80 and N = 256 for T >= 1.90, outer quadrature Nx = 300 (400 at T >= 2.30 and 2.40).
 
-**Table** (`y = ln(1/mu_N)`; both slopes named: `dy/dT = d ln(1/mu)/dT`, `a_loc = d ln y/dT = d ln ln(1/mu)/dT`):
+**What is certified, exactly.**
+* `UB(rigorous)` is `ub.upper() x (1 + 1e-9)` printed to 10 digits, where `ub` is the ball Rayleigh quotient of an approximate eigenvector: so the printed number is `>= lambda_min(A_ball)`,
+  the smallest eigenvalue of every matrix in the ball Ritz matrix for the quadrature as implemented. (The earlier version printed the ball's midpoint rounded to 8 digits and called it a bound; that
+  printed inequality was false at the 1e-8 relative level. The table below moves by under 1e-8 relative, so no tabulated digit changes; the wording does.) `y = ln(1/UB)` is then a rigorous lower bound
+  on `ln(1/lambda_N)`.
+* `LB(Cholesky-certified)` is `s.upper() x (1 - 1e-9)`, where ball Cholesky succeeded on `A - sI` (every pivot ball positive), so `lambda_min > s` for every matrix in the ball. It is certified in 11 of the 14 final cells
+  with relative gap `(UB - LB)/UB` between 1.8e-9 and 1.0e-6 (the 1e-9 slack is the rounding rule); it is **NOT CERTIFIED at T = 2.10, 2.20 and 2.40** (ball growth defeated the ladder down to 0.1 x lambda_N). The upper bound does not depend on it.
+* **Not certified, checked only:** the truncation of the outer x-integral (Nx = 250 and 400 give identical UB at all 10 printed digits at T = 2.2, N = 192; Nx = 200 and 300 identical at T = 1.45, N = 64);
+  the Householder reduction uses the constraint vector `c` computed by an (N+30)-node Gauss-Legendre quadrature, **not** an enclosure of the true `V_0` constraint (a check against N+300 nodes gives `max |dc| <= 8.4e-146`
+  at T = 1.9, N = 256 and `<= 4.1e-186` at T = 2.4, N = 256, both from `sweep_*` raw files); and N -> infinity (Ritz values decrease in N, so the true infimum is below every `UB`; the N-sequences below are evidence).
+  The inner Gauss-Legendre quadrature is exact (integrands are polynomials of degree <= 2N-2, N+2 nodes).
+* `UB` depends slightly on how well the eigenvector is resolved: at T = 1.9, N = 256 the sweep (dps 130) gives 3.430612252e-20 and the controls run (dps 100) 3.430613047e-20 (2.3e-7 apart); both are valid upper bounds, the sweep value is tighter.
 
-| T | mu_N | y | y/e^{2T} | y/(T e^T) |
-|---|---|---|---|---|
-| 1.15 | 2.7258e-4 | 8.208 | 0.823 | 2.260 |
-| 1.25 | 1.3017e-5 | 11.249 | 0.923 | 2.578 |
-| 1.35 | 4.4712e-7 | 14.620 | 0.983 | 2.808 |
-| 1.45 | 5.9142e-9 | 18.946 | 1.043 | 3.065 |
-| 1.55 | 7.2051e-11 | 23.354 | 1.052 | 3.198 |
-| 1.60 | 5.3251e-12 | 25.959 | 1.058 | 3.276 |
-| 1.70 | 1.9649e-14 | 31.561 | 1.053 | 3.392 |
-| 1.80 | 4.5588e-17 | 37.627 | 1.028 | 3.455 |
-| 1.90 | 3.4306e-20 | 44.819 | 1.003 | 3.528 |
-| 2.00 | 1.3448e-23 | 52.663 | 0.965 | 3.564 |
-| 2.10 | 1.8404e-27 | 61.560 | 0.923 | 3.590 |
-| 2.20 | 9.1885e-32 | 71.465 | 0.877 | 3.599 |
-| 2.30 | 1.8372e-36 | 82.285 | 0.827 | 3.587 |
-| 2.40 | 8.2389e-42 | 94.600 | 0.779 | 3.576 |
+**Validation against the double-precision code** (`hp_raw/val_*`, `hp_raw/double_validation.txt`): T = 1.45, N = 48: hp 6.089682162e-9, double 6.089714523e-9; N = 64: 6.035847149e-9 vs 6.035908689e-9. T = 1.60, N = 64: hp 5.422151426e-12, double 5.486641277e-12 (+1.2%);
+double N = 96 gives 5.275953446e-12, **below** the hp N = 192 bound 5.325067069e-12, which a Ritz sequence cannot do: the double values are off by 1-2% at T = 1.6. The earlier double table was therefore good to 1-2% there, not 1%.
 
-`a_loc` over successive intervals: 3.15, 2.62, 2.59, 2.09, 2.12, 1.95, 1.76, 1.75, 1.61, 1.56, 1.49, 1.41, 1.40 (T = 1.15 ... 2.40); `dy/dT` runs from 30 to 123.
-**Reading (HEURISTIC, descriptive, chosen after seeing the data):** `a` does **not** settle at 2: it falls through 2 near T = 1.6 and reaches about 1.40 at T = 2.35, still falling slowly.
-`y/e^{2T}` peaks at 1.06 (T = 1.6) and declines to 0.78, so `ln(1/mu) ~ c e^{2T}` is refuted over this range (this reverses my "closest simple scale" remark in the previous heuristic
-paragraph). Laws tried on T >= 1.45: `c e^{2T}` (ln c spread 0.31), `c e^{1.5T}` (0.20), `c e^{2T} T^k` for k = 1, 2, 3 (spreads 0.80, 1.3, 1.8), free `c e^{aT}` (a = 1.68, max residual 0.063).
-The ratio `y/(T e^T)` rises from 2.26 and flattens at 3.58 to 3.60 over T = 2.1 to 2.4, which is the shape `y ~ kappa T e^T`, the smooth zero count up to a height proportional to `e^T`
-(a = 1 + 1/T: 1.43 at T = 2.35, against the observed 1.40). This is a fit to 14 points after trying five laws; 'plateau over 4 points' is not a test. A held-out check at T = 2.5 or 2.6 would not
-separate it from a steady local exponent (both predict y = 109 +/- 1 at T = 2.5); separating them needs T >= 3, which is out of reach here (N of order 1000, working precision of 400+ digits).
-**It does not show:** that `mu(T) > 0` for all T, any bound on `Q_lag`, or anything about `T -> infinity`. It shows that, in this range, the margin shrinks at a rate set by the zero-counting
-scale `T e^T` and not by `e^{2T}`.
+**N-convergence** (Ritz values decrease; `UB`): T = 1.9: N = 48, 64, 80, 96, 128, 160, 256 give 4.010e-18, 5.220e-20, 3.818e-20, 3.652e-20, 3.514e-20, 3.473e-20, 3.431e-20 (last step -1.2%).
+T = 2.2: N = 128, 192, 256: 1.0215e-31, 9.341e-32, 9.189e-32 (-8.6%, -1.6%). T = 2.3: N = 192, 256: 1.9121e-36, 1.8372e-36 (-3.9%) (this closes the gap Turbo flagged; an earlier N = 128 value is no longer filed).
+T = 2.4: N = 128, 192, 256: 6.598e-41, 8.512e-42, 8.239e-42 (**N = 128 is wrong by a factor 8**; last step -3.2%). Residual N-error in `mu` at the largest T is plausibly 1-3% (about 0.03 in `y`), an extrapolation from two or three points.
+**Sector check** (`ctl_*` raw files, same N): the unconstrained odd sector's Ritz value over the even/V_0 one is 458.6 (N = 128) and 459.6 (N = 256) at T = 1.9, 906.3 and 862.9 at T = 2.2, 1351 at T = 2.4 (N = 192): even/V_0 binds at every window checked.
 
-## Falsifier (c): arithmetic controls at ball-arithmetic precision (2026-12-23; `controls_hp.py`, raw output `hp_controls.txt`)
-Design (per Turbo's catch, applied to my own control): window T, basis N, symbol, outer quadrature and constraint are held fixed; **only the atoms move**.
-`Q = C_arch I + E0 + sum_a w_a (D(x_a) - 2 I)` with `(x_a, w_a) = (log p^k, (log p) p^{-k/2})`; `E0` and `C_arch` are computed once and shared by every control.
-Even sector, V_0, N = 128 (N = 192 at T = 2.4), working precision 393-626 bits. A negative rigorous Rayleigh upper bound certifies the Ritz form indefinite on the N-dimensional subspace.
-1. **Controls (all negative, all rigorous):** moving the n = 2 atom to the non-prime-power n = 6 keeping its weight: Ritz value -0.665 (T = 1.9), -0.702 (2.2), -0.703 (2.4). Moving the n = 3 atom to n = 6: -0.696, -0.906, -0.955.
-   All positions jittered by +-0.05: -0.209 (T = 1.9), -0.594 (T = 2.4) (skipped at T = 2.2: an atom would leave the window). All weights times (1 + noise of size 1e-3): -1.9e-4, -2.6e-4, -3.9e-4. 14 of 14 negative, none close.
-2. **Hellmann-Feynman sensitivity** `d lambda/d ln w_a = w_a v^T (D_a - 2I) v` at the minimizer, and the relative weight tolerance `lambda/|d lambda/d ln w_a|` (first-order change that takes the Ritz value to zero):
-   | T (N) | lambda_N | atom (3,1) | atom (2,1) | atom (5,1) | atom (7,1) | atom (11,1) |
-   |---|---|---|---|---|---|---|
-   | 1.9 (128) | 3.514e-20 | 8.5e-19 | 1.5e-17 | 2.2e-13 | - | - |
-   | 2.2 (128) | 1.022e-31 | 2.0e-30 | 3.6e-30 | 5.5e-26 | 1.3e-18 | - |
-   | 2.4 (192) | 8.512e-42 | 1.5e-40 | 2.0e-40 | 1.9e-36 | 3.1e-30 | 0.95 |
-   `d lambda/d ln w` for atom (3,1) is -0.041, -0.052, -0.057 and for (2,1) is +0.0023, +0.029, +0.042. The first-order law is verified directly: perturbing the (3,1) weight by 0.5 x tolerance halves
-   the Ritz value (3.514e-20 -> 1.757e-20; 1.022e-31 -> 5.108e-32; 8.512e-42 -> 4.256e-42) and by 2 x tolerance sends it to minus itself (-3.5146e-20; -1.0216e-31; -8.5118e-42).
-3. **Reading (HEURISTIC, numerical).** (i) The weights of the lowest atoms must be right to about `lambda / 0.05` relative: 18 digits at T = 1.9, 30 at T = 2.2, 40 at T = 2.4; so the number of digits of `log 2/sqrt 2`, `log 3/sqrt 3`
-   that positivity in the window encodes is `y(T)/ln 10 - 1.3` with `y = ln(1/mu)` (19.5, 31.0, 41.1 minus 1.3), and since `y ~ kappa T e^T` over this range, it grows like the number of zeros below height `e^T`.
-   (ii) The atom nearest the window edge is invisible: at T = 2.4, `(11,1)` has tolerance 0.95 because `x = log 11 = 2.398` lies within 0.002 of T, `D(x) - 2I = -2 S(x)` is built from an overlap of length `T - x`, and so the atom drops out of the
-   form. This is geometry of the window, not arithmetic: at T = 2.4, `(5,1)` and `(7,1)` are already 4 and 10 orders less constrained than `(3,1)`. So "the weights must be exact" applies to the primes well below `e^T`, not to the largest primes in the window.
-   (iii) It does not show that an arithmetic substitute with a *different* analytic continuation fails (the controls break the explicit-formula identity by design); what it shows is that the positivity test at hp precision has teeth
-   proportional to the margin, and that a positive margin cannot be inherited by any perturbation of the low atoms larger than `lambda/0.05`.
+**Table** (`y = ln(1/UB)`; both slope axes named: `dy/dT = d ln(1/mu)/dT`, `a_loc = d ln y/dT = d ln ln(1/mu)/dT`):
+
+| T | N | UB (rigorous) | y | y/e^{2T} | y/(T e^T) |
+|---|---|---|---|---|---|
+| 1.15 | 192 | 2.725829240e-4 | 8.208 | 0.823 | 2.260 |
+| 1.25 | 192 | 1.301722607e-5 | 11.249 | 0.923 | 2.578 |
+| 1.35 | 192 | 4.471154900e-7 | 14.620 | 0.983 | 2.808 |
+| 1.45 | 192 | 5.914231311e-9 | 18.946 | 1.043 | 3.065 |
+| 1.55 | 192 | 7.205134204e-11 | 23.354 | 1.052 | 3.198 |
+| 1.60 | 192 | 5.325067069e-12 | 25.959 | 1.058 | 3.276 |
+| 1.70 | 192 | 1.964873553e-14 | 31.561 | 1.053 | 3.392 |
+| 1.80 | 192 | 4.558813339e-17 | 37.627 | 1.028 | 3.455 |
+| 1.90 | 256 | 3.430612252e-20 | 44.819 | 1.003 | 3.528 |
+| 2.00 | 256 | 1.344778426e-23 | 52.663 | 0.965 | 3.564 |
+| 2.10 | 256 | 1.840357420e-27 | 61.560 | 0.923 | 3.590 |
+| 2.20 | 256 | 9.188511047e-32 | 71.465 | 0.877 | 3.599 |
+| 2.30 | 256 | 1.837220767e-36 | 82.285 | 0.827 | 3.587 |
+| 2.40 | 256 | 8.238915652e-42 | 94.600 | 0.779 | 3.576 |
+
+`a_loc` over successive intervals (T = 1.15 ... 2.40): 3.152, 2.621, 2.592, 2.092, 2.115, 1.954, 1.758, 1.749, 1.613, 1.561, 1.492, 1.410, 1.395; `dy/dT` runs from 30.4 to 123.2. (Reproduce with `python hp_table.py`.)
+
+**Reading (HEURISTIC, descriptive, chosen after seeing the data).** `a` does **not** settle at 2: it falls through 2 near T = 1.6 and is about 1.40 at T = 2.35, still falling slowly. `y/e^{2T}` peaks at 1.06 (T = 1.6) and declines to 0.78, so
+`ln(1/mu) ~ c e^{2T}` is refuted over this range. N-error cannot rescue it: restoring `y/e^{2T} = 1.06` at T = 2.4 would need `y = 128` against the observed 94.6, while a 3% error in `mu` moves `y` by 0.03.
+Laws tried on T >= 1.45, as the spread (max - min) of `ln` of the fitted constant: `c e^{2T}` 0.307; `c e^{1.5T}` 0.203; `c e^{2T} T^k`, k = 1, 2, 3: 0.796, 1.300, 1.804; free `c e^{aT}` (a = 1.682, max residual 0.063); and `kappa T e^T`, spread 0.161
+(0.0066 over the last four points). **That is six laws, and `kappa T e^T` is the sixth**; it was tried after the first five failed to fit, so its flatness over four points is description, not a test. The strongest sentence the table carries:
+*in this range the margin shrinks at a rate set by the zero-counting scale, not by `e^{2T}`.* A held-out T = 2.5 does not separate `kappa T e^T` (y = 109.3) from a steady `a = 1.40` (108.8); separating them needs T >= 3 (N of order 1000, hundreds of digits), out of reach here.
+**It does not show:** that `mu(T) > 0` for all T, any bound on `Q_lag`, or anything about T -> infinity.
+
+## Falsifier (c): atoms-only controls at ball-arithmetic precision (rerun 2026-12-23 to Turbo's specification; `controls_hp.py`, raw files `hp_raw/ctl_*`)
+**Design, as specified:** window T, basis size N, Nx, precision, sector, archimedean part (`C_arch`, `E0`), quadrature and `V_0` constraint are identical in every control; only the atoms `(x_a, w_a) = (log p^k, (log p) p^{-k/2})` move,
+by formulas written in the header of `controls_hp.py` before this rerun: K1 atom (2,1) to position `log 6`, weight kept; K2 atom (3,1) to `log 6`; K3 all positions shifted by -0.03; K4 weights times `(1 + 1e-3 (-1)^i)`; K5 `Lambda(n) -> log n`
+(one atom per integer 2 <= n < e^T; this one changes the atom count, 5, 8, 10 atoms against 4, 7, 8). K1-K4 keep the atom count. **Honest limit on "fixed before the run":** Turbo's criterion was fixed before he read any (c) result; my formulas were fixed before this rerun but
+after an earlier round (n -> 6, jitter, noise) that I had already seen come out negative, so K1-K5 are not blind.
+**Criterion (Turbo):** `y_control` within 10% of `y_prime` at both T -> the margin law is geometry and smoothness; control indefinite or `y_control < 0.5 y_prime` at both T -> the arithmetic carries the margin; otherwise inconclusive.
+**Outcome:** 5 (T, N) cells (T = 1.9 at N = 128, 256; T = 2.2 at N = 128, 256; T = 2.4 at N = 192) x 5 controls x 2 sectors = **50 of 50 Ritz values certified negative** (`UB < 0`, with the rounding rule), so `y_control` is undefined and the criterion's second branch applies **for these five controls**:
+the arithmetic carries the margin. Values (even/V_0, N = 128 / N = 256): T = 1.9: K1 -0.66546 / -0.66549, K2 -0.69551 / -0.69562, K3 -0.08987 / -0.08988, K4 -9.324e-4 / -9.325e-4, K5 -0.4048 / -0.4051; T = 2.2: K1 -0.70174 / -0.70175, K2 -0.90644 / -0.90655, K3 -0.18734 / -0.18735,
+K4 -1.2142e-3 / -1.2170e-3, K5 -0.6282 / -0.6291; T = 2.4 (N = 192): K1 -0.7033, K2 -0.9546, K3 -0.2155, K4 -1.693e-3, K5 -0.9841. The control values are stable in N (4th digit), so a different convergence rate cannot explain them (Turbo's requirement (i));
+the odd sector is certified indefinite in every control too (requirement (ii)) and positive for the prime form (ratios above); bounds printed with the rounding rule (requirement (iii)).
+**Reach of the result:** every control is a large perturbation (smallest `|lambda|` is 9e-4, against `mu` of 1e-20 to 1e-42), so this settles that the test has teeth for these formulas; the sharp statement is the first-order tolerance below.
+**Hellmann-Feynman weight tolerances** (`lambda/|d lambda/d ln w_a|`, the relative change in one atom's weight that takes the Ritz value to zero at first order): T = 1.9 (N = 128): (3,1) 8.489e-19, (2,1) 1.540e-17, (2,2) 2.416e-16, (5,1) 2.184e-13; T = 2.2 (N = 128): (3,1) 1.979e-30, (2,1) 3.553e-30, (2,2) 2.850e-28, (5,1) 5.484e-26, (7,1) 1.251e-18, (3,2) 2.321, (2,3) 1.413e-12;
+T = 2.4 (N = 192): (3,1) 1.497e-40, (2,1) 2.024e-40, (2,2) 1.646e-38, (5,1) 1.909e-36, (7,1) 3.127e-30, (3,2) 4.123e-21, (2,3) 8.747e-26, (11,1) 0.9511. The law is checked directly in every run (`[HF check]` lines): weight of (3,1) times `(1 + 0.5 tol)` gives `lambda`/base = 0.499989, 0.499998, 0.499999 and times `(1 + 2 tol)` gives -1.00017, -1.00003, -1.00001
+(T = 1.9, 2.2, 2.4; first order predicts 0.5 and -1), with certified `UB < 0` for the latter.
+**Reading (HEURISTIC).** The weights of the lowest atoms must be right to about `lambda/0.05` relative: 18, 30 and 40 digits at T = 1.9, 2.2, 2.4, which follows the same `y(T)/ln 10` count. The atom nearest the window edge is invisible by geometry, not arithmetic
+(at T = 2.4, `(11,1)` has tolerance 0.95 because `log 11 = 2.398` is within 0.002 of T and `D(x) - 2I` is built from an overlap of length `T - x`). The controls break the explicit-formula identity by design; they do not show that no other arithmetic could pass.

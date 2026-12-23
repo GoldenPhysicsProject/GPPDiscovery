@@ -1,0 +1,6 @@
+T=1.9 N=256 Nx=300 prec=492b M=6 atoms=[(2, 1), (2, 2), (3, 1), (5, 1)] max entry radius(Q diag)=6.7e-51
+  even Ritz value lambda_N ~ 3.4306122485e-20 (approximate: mpmath eigsy of the midpoint matrix)
+  UB(rigorous) = 3.430612252e-20   [Rayleigh-quotient ball [3.430612248503898637182201e-20 +/- 1.46e-45]; printed = ub.upper() x (1+1e-9), rounded to 10 digits, so printed >= lambda_min(A_ball)]
+  LB(Cholesky-certified) = 3.430612245e-20   [A - sI positive definite for every matrix in the ball at s = 0.999999999999 x lambda_N approx; printed = s.upper() x (1-1e-9)]   [assemble 179s, eig+cert 49s]
+  constraint check (quadrature N+30 vs N+300 nodes): max |dc| = [+/- 8.37e-146]   (a check, not an enclosure)
+exit=0

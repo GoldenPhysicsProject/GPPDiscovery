@@ -62,3 +62,21 @@ margin is the interpolation distance, and positivity here is an exact arithmetic
 certifies uniformly.
 Falsifier still to run: an independent zero-side evaluation of the minimizer (does `fhat` of the near-null vector
 vanish at many zeros?), and extension past the double-precision floor with ball arithmetic.
+
+## Zero-side evaluation of the near-null minimizer (2026-12-23; NUMERICAL, Ritz vector at N=96, double precision)
+Scripts: `nullvec.py 1.45` (writes `zeros.npy`), `null_control.py`, `edge_scan.py`, helper `zero_side_common.py`.
+f* = the even-sector minimizer on `V_0` at window T. Ratio = `|fhat(gamma_n)|^2` over the maximum of `|fhat|^2` within half a
+spacing of gamma_n (1 = no vanishing, ~0 = a node).
+1. **Identity check.** At T = 1.45 (mu = 5.95e-9): `Q(f*) = mu` vs `2 sum_{gamma<=542} |fhat(gamma)|^2 = 5.64e-9` (94.8%). The
+   partial sums carry 0.42 of mu by gamma 50, 0.71 by 100, 0.86 by 200: most of the energy sits in zeros 10-80, well above the nodal region.
+2. **Nodes at low zeros (interpolant reading, supported at low height).** Ratios 9.5e-16 (gamma 14), 1.2e-12 (21), 1.7e-9 (25), 3.7e-7 (30),
+   8.7e-5 (33), 4.7e-4 (38); about 0.03-0.7 for zeros 7-10; median 0.57 for zeros 81-300 (generic). Mean `|fhat(gamma_n)|^2` over the
+   first 60 zeros is 4.1e-11 for f* vs 1.4e-2 for generic unit vectors of the same space: suppression x3.4e8.
+3. **Teeth.** The same ratio at points shifted off the zeros by 0.25 / 0.5 / 0.75 of the local spacing has median 0.67 / 0.85 / 0.37; among 200 random
+   8-point sets in the same range none reaches the zeros' median (8.8e-5; fraction 0.000, so p < 0.005). The vanishing is specific to the zeros.
+4. **Edge scaling (weak; NOT a result).** The height where the ratio first exceeds a threshold sits near `2 pi e^T`
+   (ratio 1.1-1.7 across T = 1.10-1.55) but the fitted slope of `ln(edge)` against T is 1.52 / 1.36 / 1.06 for thresholds 1e-2 / 1e-1 / 5e-1
+   (Nyquist predicts 1): threshold-dependent. A tempting relation `ln(1/mu) = kappa * N_smooth(edge)` has kappa nearly constant (2.5, spread 9%)
+   at threshold 0.1 but drifts 17-39% at the others (3.5 to 2.2 across thresholds). With six T values and an integer count of zeros below the edge
+   (2 to 7) this does not support a constant kappa. Treat the node-count law as unestablished.
+Scope: Ritz vector at N = 96 near the double floor for T >= 1.5; f* is a numerical minimizer, not a proved extremal.

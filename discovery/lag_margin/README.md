@@ -80,3 +80,23 @@ spacing of gamma_n (1 = no vanishing, ~0 = a node).
    at threshold 0.1 but drifts 17-39% at the others (3.5 to 2.2 across thresholds). With six T values and an integer count of zeros below the edge
    (2 to 7) this does not support a constant kappa. Treat the node-count law as unestablished.
 Scope: Ritz vector at N = 96 near the double floor for T >= 1.5; f* is a numerical minimizer, not a proved extremal.
+
+### Addendum (Turbo's midpoint control; supersedes the strength of items 2-3 above)
+`midpoint_table.py`: median `|fhat|` at the zero ordinates vs at the midpoints between consecutive zeros, same height range; even sector, `V_0`,
+N = 96, `||f*||_2 = 1` (orthonormal Legendre coefficient vector), double precision. Median ratio (zero/midpoint) and the fraction of zeros with
+`|fhat(gamma)| < |fhat(midpoint)|`:
+
+| zeros (gamma) | T = 1.15 | T = 1.30 | T = 1.45 |
+|---|---|---|---|
+| 1-5 (14-33) | 0.14 (0.60) | 9.4e-3 (1.00) | 1.1e-4 (1.00) |
+| 6-10 (38-50) | 0.90 (0.60) | 0.74 (0.60) | 0.51 (0.60) |
+| 11-20 (53-77) | 0.88 (0.50) | 1.13 (0.40) | 0.49 (0.70) |
+| 21-40 (79-123) | 0.82 (0.55) | 1.01 (0.50) | 1.14 (0.40) |
+| 41-299 (124-541) | 1.0-1.14 (0.42-0.50) | 1.02-1.07 (0.45-0.47) | 0.98-1.06 (0.45-0.51) |
+
+**Reading, corrected.** The interpolant reading survives only for the lowest ~5 zeros and only from T about 1.3 up; at T = 1.15 it is weak (0.14, 60% of
+zeros below their midpoints). For zeros 6-20 the preference is mild (ratio 0.5-0.9); beyond zero 20 there is none (ratio 1.0, fraction 0.5). The margin energy
+sits in zeros 10-80 (item 1), exactly where this control shows no preference. So `mu` is small because `fhat*` is small over the whole sampled height range
+(1e-4 to 1e-6, a smooth bump), not because it is specifically pinned at the zeros. **Retracted:** the "x3.4e8 below generic vectors" figure in item 2 is
+confounded by smoothness (generic vectors of the space are rough at height) and is not evidence of zero-specific vanishing; the random-8-set test in item 3
+(p < 0.005) is valid but covers only the first 8 zeros, which is the nodal region.

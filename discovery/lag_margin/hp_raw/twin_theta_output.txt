@@ -1,0 +1,4 @@
+shift-law check (odd = all - evens): 0.0
+integers                 max|D| = 1.69838  residual = 9.86076e-32  relative = 5.80597e-32
+odd integers (BO twin)   max|D| = 0.917324  residual = 0.0754887  relative = 0.0822922
+exit=0

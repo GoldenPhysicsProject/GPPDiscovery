@@ -1,0 +1,12 @@
+T=1.9 N=128 Nx=250 prec=393b  (setup 21s)
+DH a(n): {1: '1.0', 2: '0.284079', 3: '-0.284079', 4: '-1.0', 5: '0.0', 6: '1.0'}
+DH c(n) = -f'/f coeff: {1: '0.0', 2: '0.19690859', 3: '-0.31209273', 4: '-1.442232', 5: '0.0', 6: '1.9363561'} (Lambda(n) for comparison: {2: '0.693147', 3: '1.09861', 4: '1.38629', 5: '1.60944', 6: '0'} )
+DH atoms: n = [2, 3, 4, 6]   BO atoms: [(3, 1), (5, 1)]
+[prime, even/V_0] lambda_N ~ 3.51393973238e-20 (approx)  UB = 3.513939736e-20  [ball [3.5139397323774464821e-20 +/- 3.46e-40]]  -> positive
+[prime, odd unc.] lambda_N ~ 1.61164006639e-17 (approx)  UB = 1.611640068e-17  [ball [1.6116400663924273987e-17 +/- 2.11e-37]]  -> positive
+[DH] even/V_0: lambda_N ~ -0.8474713  UB = -0.8474712945  [ball [-0.84747129530840160143 +/- 3.62e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -1.6235082  UB = -1.623508155  [ball [-1.6235081561472229700 +/- 4.11e-20]]  -> INDEFINITE (certified: UB < 0)
+    twin indefinite on this subspace (UB < 0 certified) -> FAIL (arithmetic carries the margin); mu_prime = 3.513939736e-20
+[BO] even/V_0: lambda_N ~ -0.53356181  UB = -0.5335618135  [ball [-0.53356181399216169171 +/- 4.08e-21]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.49484089  UB = -0.4948408915  [ball [-0.49484089198754797622 +/- 4.35e-22]]  -> INDEFINITE (certified: UB < 0)
+    twin indefinite on this subspace (UB < 0 certified) -> FAIL (arithmetic carries the margin); mu_prime = 3.513939736e-20
+[total 54s]
+exit=0

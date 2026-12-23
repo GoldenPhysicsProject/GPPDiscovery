@@ -100,3 +100,49 @@ sits in zeros 10-80 (item 1), exactly where this control shows no preference. So
 (1e-4 to 1e-6, a smooth bump), not because it is specifically pinned at the zeros. **Retracted:** the "x3.4e8 below generic vectors" figure in item 2 is
 confounded by smoothness (generic vectors of the space are rough at height) and is not evidence of zero-specific vanishing; the random-8-set test in item 3
 (p < 0.005) is valid but covers only the first 8 zeros, which is the nodal region.
+
+## High-precision margin function, T = 1.15 ... 2.40 (2026-12-23; falsifier (b); `hp_margin.py`, `hp_table.py`, raw output `hp_results.txt`)
+Ball arithmetic, python-flint 0.9.0, working precision 393-626 bits (stated per line in `hp_results.txt`), even sector, `V_0` (cosh constraint via an exact Householder
+reduction), Legendre basis N = 192 for T <= 1.80 and N = 256 for T >= 1.90, outer quadrature Nx = 300 (400 for T >= 2.30).
+**What is rigorous:** the Ritz matrix entries for the quadrature as implemented (inner Gauss-Legendre is exact for the polynomial integrands) and the arithmetic; the
+printed `mu_N` is a rigorous *upper* bound on the Ritz value `lambda_N` (Rayleigh quotient of an approximate eigenvector evaluated in balls); the Cholesky certificate gives a
+lower bound within 1e-12 to 1e-6 relative of the printed value where it succeeded (6 of the 14 + convergence lines say NOT CERTIFIED, where ball growth defeated it; the upper bound
+still holds). **What is not rigorous:** the truncation of the outer x-integral (Nx = 250 vs 400 agree to 11 digits at T = 2.2, and Nx = 200 vs 300 to 20 digits at T = 1.45, but
+that is a check, not an enclosure) and N -> infinity (Ritz values decrease in N: `mu_N >= mu_infinity`, so `y = ln(1/mu_N)` is a lower bound on the true `y` only if the Ritz value
+is the infimum for the exact quadratic form; N-convergence below is evidence).
+**Validation against the double-precision code:** T = 1.45 N = 48: 6.08968e-9 (hp) vs 6.0897e-9 (double); T = 1.60 N = 64: 5.4222e-12 (hp) vs 5.487e-12 (double, 1.2% off: the noise floor
+the first table flagged). The earlier double table is good to about 1% through T = 1.6.
+**N-convergence (Ritz values decrease):** T = 1.9: N = 48 / 64 / 80 / 96 / 128 / 160 / 256 give 4.0103e-18 / 5.2198e-20 / 3.8177e-20 / 3.6519e-20 / 3.5139e-20 / 3.4728e-20 / 3.4306e-20
+(last step -1.2%). T = 2.2: N = 128 / 192 / 256 give 1.0215e-31 / 9.341e-32 / 9.189e-32 (-8.6%, -1.6%). T = 2.4: N = 128 / 192 / 256 give 6.60e-41 / 8.512e-42 / 8.239e-42:
+**N = 128 is badly under-resolved at T = 2.4** (factor 8), the last step is -3.2%. T = 2.3 was run at N = 128 and 256 only (2.409e-36 and 1.837e-36). Remaining N-error at the largest T is probably
+1-3% in `mu` (about 0.03 in `y`), but that is an extrapolation of three points per T.
+Sector check: `odd_unc` is 1.6e-17 at T = 1.9 and 9.3e-29 at T = 2.2 (N = 128), three orders above the even/V_0 value, so even/V_0 is the margin in this range.
+
+**Table** (`y = ln(1/mu_N)`; both slopes named: `dy/dT = d ln(1/mu)/dT`, `a_loc = d ln y/dT = d ln ln(1/mu)/dT`):
+
+| T | mu_N | y | y/e^{2T} | y/(T e^T) |
+|---|---|---|---|---|
+| 1.15 | 2.7258e-4 | 8.208 | 0.823 | 2.260 |
+| 1.25 | 1.3017e-5 | 11.249 | 0.923 | 2.578 |
+| 1.35 | 4.4712e-7 | 14.620 | 0.983 | 2.808 |
+| 1.45 | 5.9142e-9 | 18.946 | 1.043 | 3.065 |
+| 1.55 | 7.2051e-11 | 23.354 | 1.052 | 3.198 |
+| 1.60 | 5.3251e-12 | 25.959 | 1.058 | 3.276 |
+| 1.70 | 1.9649e-14 | 31.561 | 1.053 | 3.392 |
+| 1.80 | 4.5588e-17 | 37.627 | 1.028 | 3.455 |
+| 1.90 | 3.4306e-20 | 44.819 | 1.003 | 3.528 |
+| 2.00 | 1.3448e-23 | 52.663 | 0.965 | 3.564 |
+| 2.10 | 1.8404e-27 | 61.560 | 0.923 | 3.590 |
+| 2.20 | 9.1885e-32 | 71.465 | 0.877 | 3.599 |
+| 2.30 | 1.8372e-36 | 82.285 | 0.827 | 3.587 |
+| 2.40 | 8.2389e-42 | 94.600 | 0.779 | 3.576 |
+
+`a_loc` over successive intervals: 3.15, 2.62, 2.59, 2.09, 2.12, 1.95, 1.76, 1.75, 1.61, 1.56, 1.49, 1.41, 1.40 (T = 1.15 ... 2.40); `dy/dT` runs from 30 to 123.
+**Reading (HEURISTIC, descriptive, chosen after seeing the data):** `a` does **not** settle at 2: it falls through 2 near T = 1.6 and reaches about 1.40 at T = 2.35, still falling slowly.
+`y/e^{2T}` peaks at 1.06 (T = 1.6) and declines to 0.78, so `ln(1/mu) ~ c e^{2T}` is refuted over this range (this reverses my "closest simple scale" remark in the previous heuristic
+paragraph). Laws tried on T >= 1.45: `c e^{2T}` (ln c spread 0.31), `c e^{1.5T}` (0.20), `c e^{2T} T^k` for k = 1, 2, 3 (spreads 0.80, 1.3, 1.8), free `c e^{aT}` (a = 1.68, max residual 0.063).
+The ratio `y/(T e^T)` rises from 2.26 and flattens at 3.58 to 3.60 over T = 2.1 to 2.4, which is the shape `y ~ kappa T e^T`, the smooth zero count up to a height proportional to `e^T`
+(a = 1 + 1/T: 1.43 at T = 2.35, against the observed 1.40). This is a fit to 14 points after trying five laws; 'plateau over 4 points' is not a test. A held-out check at T = 2.5 or 2.6 would not
+separate it from a steady local exponent (both predict y = 109 +/- 1 at T = 2.5); separating them needs T >= 3, which is out of reach here (N of order 1000, working precision of 400+ digits).
+**It does not show:** that `mu(T) > 0` for all T, any bound on `Q_lag`, or anything about `T -> infinity`. It shows that, in this range, the margin shrinks at a rate set by the zero-counting
+scale `T e^T` and not by `e^{2T}`.

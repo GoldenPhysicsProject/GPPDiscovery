@@ -1,0 +1,14 @@
+2 1.39178035032 1.39178035032
+3 1.45439982424 1.45439982424
+5 1.57857481448 1.57857481448
+7 1.69114635116 1.69114635116
+11 1.88614300415 1.88614300415
+r=0: rhobar+theta=2.37282  ||C||^2 symbol=21.1323  Q-symbol=-18.7595
+r=1: rhobar+theta=5.71986  ||C||^2 symbol=5.38529  Q-symbol=0.334565
+r=2: rhobar+theta=6.58345  ||C||^2 symbol=4.33748  Q-symbol=2.24597
+r=5: rhobar+theta=7.51488  ||C||^2 symbol=7.08532  Q-symbol=0.429561
+r=10: rhobar+theta=8.20929  ||C||^2 symbol=7.87291  Q-symbol=0.336382
+r=14.13: rhobar+theta=8.55522  ||C||^2 symbol=3.50219  Q-symbol=5.05303
+r=30: rhobar+theta=9.30828  ||C||^2 symbol=4.12085  Q-symbol=5.18743
+r=100: rhobar+theta=10.5123  ||C||^2 symbol=10.9898  Q-symbol=-0.477553
+exit=0

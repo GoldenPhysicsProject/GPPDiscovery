@@ -1,0 +1,7 @@
+T=2.6 N=128 Nx=300 prec=892b  FULL atoms [(2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (5, 1), (7, 1), (11, 1), (13, 1)];  M11 atoms [(2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (5, 1), (7, 1), (11, 1)]  (setup 67s)
+[FULL] even/V_0: lambda_N ~ 1.49368816077e-48  UB = 1.493688162e-48  [ball [1.4936881607747496853e-48 +/- 7.51e-70]]  -> positive   |  odd unc.: lambda_N ~ 1.47085479911e-45  UB = 1.470854801e-45  [ball [1.4708547991139917053e-45 +/- 1.85e-65]]  -> positive
+[M11] even/V_0: lambda_N ~ -0.00488867240171  UB = -0.004888672397  [ball [-0.0048886724017100534440 +/- 3.68e-23]]  -> INDEFINITE (certified: UB < 0)   |  odd unc.: lambda_N ~ -0.149374981281  UB = -0.1493749811  [ball [-0.14937498128141293978 +/- 1.62e-22]]  -> INDEFINITE (certified: UB < 0)
+  HF atom (p=13,k=1) in FULL: d lambda/d ln w = -4.17225e-40  relative weight tolerance = 3.58e-9  (T - log 13 = 0.0351)
+  M11 certified INDEFINITE (UB < 0) -> threshold necessary at this T; FULL margin 1.493688162e-48
+[total 94s]
+exit=0

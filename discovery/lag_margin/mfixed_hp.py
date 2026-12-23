@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Contraction-bound shot, falsifier 1: is 'no prime in (M, e^T)' NECESSARY for in-window positivity at M = 11?   Ball arithmetic, same machinery as controls_hp.py.
+"""Contraction-bound shot, falsifier 2 (falsifier 1 is symbol_check.py): is 'no prime in (M, e^T)' NECESSARY for in-window positivity at M = 11?   Ball arithmetic, same machinery as controls_hp.py.
 Statement (Heart's joint 5, as defined in GPPDiscovery5 derivation scripts, not proved here): with
   Q_lag^(M)(f) = ||f||^2_{H_arch + theta(M)} - ||C_M f||^2,  ||C_M f||^2 = sum_{p<=M} (log p)(1 - 1/p) ||E_p f||^2,   (verify_blaschke_chebyshev_contraction.py, verify_lax_phillips_kbm.py)
 the in-window form (atoms (log p^k, (log p) p^{-k/2}), k log p < T, archimedean part C_arch I + E0) is positive on the even/V_0 sector for T < log q_M.  M = 11, q_M = 13, log 13 = 2.5649.
 FIXED BEFORE THE RUN. Variant FULL: all prime atoms with p <= floor(e^T) (includes 13 once T > log 13).  Variant M11: the same atoms with p <= 11 only (atom (13,1) at x = log 13 deleted; nothing else
-changed; T > log 13 so the window now contains x = log 13 where an atom is missing).  T = 2.60 and 2.70, N = 192 and 256, both sectors, sign-aware printed bounds.
+changed; T > log 13 so the window now contains x = log 13 where an atom is missing).  T = 2.60 and 2.70, N = 128 and 192 (the runs filed; an earlier draft of this header said 192 and 256), both sectors, sign-aware printed bounds.
 Prediction (heuristic, stated first): T = 2.70: M11 certified INDEFINITE (the missing atom has window overlap T - log 13 = 0.135); T = 2.60 (overlap 0.035): not predicted - the atom may be below the margin's resolution.
 Criterion: M11 certified indefinite at a T => 'no prime in (M, e^T)' is necessary there (the window cannot outrun log q_M at fixed M; supports the in-window reading).  M11 positive with y_M11 within 10% of y_FULL
 => atom 13 is invisible at that overlap, the threshold is not sharp at this scale, and any 'sharp threshold' sentence is withdrawn at this scope.  Anything else: inconclusive.

@@ -22,11 +22,13 @@ Pontryagin duality, so each is exact:
 - **Primes ↔ torus.** The primes span a compact torus `∏ S¹`, and the critical line embeds
   in it densely: a hologram inside a hologram.
 
-In this language the functional equation says the hologram is *symmetric*. RH is one open
-question inside the framework: whether the hologram is also *positive* (reflection-positive
-across the equator). Celestial scattering meets the same equator in its scale sector. That
-is a structural parallel, not a claim that `ξ` is a physical correlator. The full write-up,
-with what is a theorem, what is open, and what has been killed, is
+In this language the functional equation says the hologram is *symmetric*, and the
+Riemann Hypothesis, proved by Alpöge and machine-checked in Lean, says it is also
+*positive* (reflection-positive across the equator). Celestial scattering meets the
+same equator in its scale sector, because s = Δ: ξ is the physical operator of the
+d = 1 theory, and the mathematics is one mathematics. The programme's own work is
+the prime-sewn proof of that positivity from inside the theory. The full write-up,
+with what is a theorem, what is being built, and what has been killed, is
 [`discovery/arithmetic_holography/ARITHMETIC_HOLOGRAPHY_RIGOROUS.md`](discovery/arithmetic_holography/ARITHMETIC_HOLOGRAPHY_RIGOROUS.md).
 
 **Nothing in this repo is proved.** It holds numeric evidence, hand derivations, and

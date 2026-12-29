@@ -24,15 +24,23 @@ the bound can be proved by an estimate that gives anything away.
 - Independent check: with RH (Alpoge) the explicit formula gives Q(f) = 2 sum_{gamma>0} |f^(gamma)|^2.
   Evaluating the extremal windows on the zeta zeros (mpmath `zetazero`) reproduces the prime-side Q.
 
-## Result (sandbox prototype; CI run recorded in the bridge ledger)
+## Result (CI run 52597549408 on `eff2e23`, results committed `9c3a385`)
 
-| L | M | 1 - ||C_M||^2 on V_0(L) (upper bound) | zero side agrees |
+POW = 3 basis, R = 1500, M = max(11, floor(e^L)) = 11 throughout. Smallest value over N <= 24.
+
+| L | 1 - ||C_M||^2 on V_0(L) (upper bound) | inf Q / ||f||^2 | zero-side check (300 zeros) |
 |---|---|---|---|
-| 1.0  | 11 | 1.5e-3 | 1e-6 rel |
-| 1.25 | 11 | 4.6e-6 | |
-| 1.5  | 11 | 1.5e-9 | 1e-6 rel |
-| 2.0  | 11 | 7.7e-13 | 3e-4 rel |
-| >= 2.5 | | below double precision | |
+| 0.75 | 4.6e-2 | 0.38 | |
+| 1.0  | 1.6e-3 | 1.2e-2 | agrees to 0.6% (zero tail past 300) |
+| 1.25 | 1.8e-6 | 1.4e-5 | agrees to 0.8% |
+| 1.5  | 1.5e-9 (POW 3, N 20); 2.0e-9 (POW 6, N 16) | 1.2e-8 | agrees to 0.7% / 1.3e-8 |
+| 1.75 | 3.5e-12 (N 20) | 2.7e-11 | |
+| 2.0  | 7.7e-13 (POW 6, N 16) | | agrees to 1.6e-5 |
+
+N = 24 gives smaller values still (1.7e-10 at L = 1.5, 6.8e-16 at L = 2.0), at the edge of double
+precision; not cross-checked, not leaned on. For L >= 1.25 the values still fall with N, so the
+true margin is smaller than the table. f_pn normalisation check passes (Q_lag 1.2593529 vs banked
+1.2593514; zero side 1.2593529).
 
 The near-extremal windows have f^ concentrated below the first zero gamma_1 = 14.1347 and nearly
 vanishing at the first zeros: Q is the leakage of a time-limited function onto the zeros. From

@@ -1,0 +1,28 @@
+name: claude-contraction-margin
+# Claude chat seat: margin of the contraction bound ||C_M|| <= 1 on pole-neutral windows V_0(L).
+on:
+  workflow_dispatch:
+  push:
+    paths: ['discovery/contraction_margin/*.py', '.github/workflows/claude-contraction-margin.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install numpy scipy mpmath
+      - working-directory: discovery/contraction_margin
+        run: |
+          python contraction_margin.py
+          python zeros_check.py 300
+      - if: always()
+        run: |
+          git config user.name "gpp-bot"
+          git config user.email "dtoupin@goldenphysics.org"
+          git add discovery/contraction_margin/results
+          git commit -m "contraction_margin: results $(date -u +%FT%TZ)" || echo "no change"
+          git pull --rebase origin main && git push
